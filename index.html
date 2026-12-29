@@ -128,4 +128,25 @@ document.getElementById('open').addEventListener('click',boom)})();
 const kinds=$('.toy'),heap=[];let n=0;
 function rain(k){const W=f.clientWidth,H=f.clientHeight;for(let i=0;i<k&&n<150;i++,n++){const c=kinds[n%kinds.length].cloneNode(true),w=Math.min(W/6,50+Math.random()*60),cols=Math.max(4,W/70|0),col=n%cols,x=col*(W-w)/(cols-1),y=H-w-(heap[col]||0);heap[col]=(heap[col]||0)+w*.62;c.setAttribute('class','drop');c.removeAttribute('style');c.style.width=w+'px';c.style.left=x+'px';f.append(c);const end=`translateY(${Math.max(0,y)}px) rotate(${Math.random()*50-25}deg)`;c.style.transform=end;if(!calm)c.animate([{transform:'translateY(-150px) rotate(-180deg)'},{transform:end,offset:.75},{transform:end+' scale(1.15,.82)',offset:.86},{transform:end}],{duration:900,delay:i*45,easing:'ease-in',fill:'backwards'})}}
 new IntersectionObserver((l,o)=>{if(l[0].isIntersecting){rain(40);o.disconnect()}},{threshold:.5}).observe(f);
-f.onclick=e=>{if(!e.target.closest('a'))rain(18)}})();</script></body></html>
+f.onclick=e=>{if(!e.target.closest('a'))rain(18)}})();</script><script>
+(function () {
+  const fix = () => {
+    const s2 = document.getElementById('s2');
+    if (!s2) return;
+    const href = s2.getAttribute('href') || '';
+    const m = href.match(/tweet_id=(\d+)/);
+    if (m) {
+      const next = 'https://x.com/intent/retweet?tweet_id=' + m[1];
+      if (href !== next) s2.setAttribute('href', next);
+    }
+  };
+  fix();
+  document.addEventListener('DOMContentLoaded', fix);
+  new MutationObserver(fix).observe(document.documentElement, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['href']
+  });
+})();
+</script>
+</body></html>
