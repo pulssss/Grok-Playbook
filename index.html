@@ -128,27 +128,6 @@ document.getElementById('open').addEventListener('click',boom)})();
 const kinds=$('.toy'),heap=[];let n=0;
 function rain(k){const W=f.clientWidth,H=f.clientHeight;for(let i=0;i<k&&n<150;i++,n++){const c=kinds[n%kinds.length].cloneNode(true),w=Math.min(W/6,50+Math.random()*60),cols=Math.max(4,W/70|0),col=n%cols,x=col*(W-w)/(cols-1),y=H-w-(heap[col]||0);heap[col]=(heap[col]||0)+w*.62;c.setAttribute('class','drop');c.removeAttribute('style');c.style.width=w+'px';c.style.left=x+'px';f.append(c);const end=`translateY(${Math.max(0,y)}px) rotate(${Math.random()*50-25}deg)`;c.style.transform=end;if(!calm)c.animate([{transform:'translateY(-150px) rotate(-180deg)'},{transform:end,offset:.75},{transform:end+' scale(1.15,.82)',offset:.86},{transform:end}],{duration:900,delay:i*45,easing:'ease-in',fill:'backwards'})}}
 new IntersectionObserver((l,o)=>{if(l[0].isIntersecting){rain(40);o.disconnect()}},{threshold:.5}).observe(f);
-f.onclick=e=>{if(!e.target.closest('a'))rain(18)}})();</script><script>
-(function () {
-  const fix = () => {
-    const s2 = document.getElementById('s2');
-    if (!s2) return;
-    const href = s2.getAttribute('href') || '';
-    const m = href.match(/tweet_id=(\d+)/);
-    if (m) {
-      const next = 'https://x.com/intent/retweet?tweet_id=' + m[1];
-      if (href !== next) s2.setAttribute('href', next);
-    }
-  };
-  fix();
-  document.addEventListener('DOMContentLoaded', fix);
-  new MutationObserver(fix).observe(document.documentElement, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['href']
-  });
-})();
-</script>
 <script>
 (function () {
   const fixRetweet = () => {
@@ -171,14 +150,20 @@ f.onclick=e=>{if(!e.target.closest('a'))rain(18)}})();</script><script>
     const li = document.createElement('li');
     li.id = 's3-wrap';
     li.innerHTML =
-      '<input id="s3" type="url" placeholder="3. Вставьте ссылку на пост (x.com/.../status/...)" ' +
-      'style="width:100%;padding:16px 20px;border-radius:99px;border:1px solid #d8d6e6;background:#fff;color:#0c0c0e;font:500 15px Onest,system-ui,sans-serif">';
+      '<div style="display:flex;align-items:center;gap:12px;padding:6px 6px 6px 22px;border-radius:99px;background:#7457ee;transition:background .25s">' +
+        '<input id="s3" type="url" placeholder="3. Paste post link" autocomplete="off" ' +
+        'style="flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:700 15px/1.2 Onest,system-ui,sans-serif">' +
+        '<span id="s3-mark" style="display:grid;place-items:center;width:40px;height:40px;border-radius:99px;background:#fff2;color:#fff;font-weight:700;flex:none">→</span>' +
+      '</div>';
     ol.appendChild(li);
 
+    const box = li.firstElementChild;
+    const mark = document.getElementById('s3-mark');
     const input = document.getElementById('s3');
     const s1 = document.getElementById('s1');
     const s2 = document.getElementById('s2');
-    let done1 = false, done2 = false;
+    let done1 = false;
+    let done2 = false;
 
     const isValidPost = (val) =>
       /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+/i.test(val.trim());
@@ -186,10 +171,13 @@ f.onclick=e=>{if(!e.target.closest('a'))rain(18)}})();</script><script>
     const sync = () => {
       const okUrl = isValidPost(input.value);
       li.classList.toggle('done', okUrl);
+      box.style.background = okUrl ? '#14a697' : '#7457ee';
+      mark.textContent = okUrl ? '✓' : '→';
+
       const canOpen = done1 && done2 && okUrl;
       openBtn.disabled = !canOpen;
       if (msg && input.value.trim() && !okUrl) {
-        msg.textContent = 'Нужна ссылка вида https://x.com/username/status/123...';
+        msg.textContent = 'Paste a valid link like https://x.com/username/status/123...';
       }
     };
 
@@ -197,7 +185,6 @@ f.onclick=e=>{if(!e.target.closest('a'))rain(18)}})();</script><script>
     s2?.addEventListener('click', () => { done2 = true; sync(); });
     input.addEventListener('input', sync);
 
-    // Если старый скрипт уже разблокировал кнопку, всё равно держим её закрытой до ввода ссылки
     openBtn.disabled = true;
     new MutationObserver(() => {
       if (!openBtn.disabled && !(done1 && done2 && isValidPost(input.value))) {
