@@ -149,4 +149,73 @@ f.onclick=e=>{if(!e.target.closest('a'))rain(18)}})();</script><script>
   });
 })();
 </script>
+<script>
+(function () {
+  const fixRetweet = () => {
+    const s2 = document.getElementById('s2');
+    if (!s2) return;
+    const href = s2.getAttribute('href') || '';
+    const m = href.match(/tweet_id=(\d+)/);
+    if (m) {
+      const next = 'https://x.com/intent/retweet?tweet_id=' + m[1];
+      if (href !== next) s2.setAttribute('href', next);
+    }
+  };
+
+  const initStep3 = () => {
+    const ol = document.querySelector('#gate ol');
+    const openBtn = document.getElementById('open');
+    const msg = document.getElementById('msg');
+    if (!ol || !openBtn || document.getElementById('s3-wrap')) return;
+
+    const li = document.createElement('li');
+    li.id = 's3-wrap';
+    li.innerHTML =
+      '<input id="s3" type="url" placeholder="3. Вставьте ссылку на пост (x.com/.../status/...)" ' +
+      'style="width:100%;padding:16px 20px;border-radius:99px;border:1px solid #d8d6e6;background:#fff;color:#0c0c0e;font:500 15px Onest,system-ui,sans-serif">';
+    ol.appendChild(li);
+
+    const input = document.getElementById('s3');
+    const s1 = document.getElementById('s1');
+    const s2 = document.getElementById('s2');
+    let done1 = false, done2 = false;
+
+    const isValidPost = (val) =>
+      /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+/i.test(val.trim());
+
+    const sync = () => {
+      const okUrl = isValidPost(input.value);
+      li.classList.toggle('done', okUrl);
+      const canOpen = done1 && done2 && okUrl;
+      openBtn.disabled = !canOpen;
+      if (msg && input.value.trim() && !okUrl) {
+        msg.textContent = 'Нужна ссылка вида https://x.com/username/status/123...';
+      }
+    };
+
+    s1?.addEventListener('click', () => { done1 = true; sync(); });
+    s2?.addEventListener('click', () => { done2 = true; sync(); });
+    input.addEventListener('input', sync);
+
+    // Если старый скрипт уже разблокировал кнопку, всё равно держим её закрытой до ввода ссылки
+    openBtn.disabled = true;
+    new MutationObserver(() => {
+      if (!openBtn.disabled && !(done1 && done2 && isValidPost(input.value))) {
+        openBtn.disabled = true;
+      }
+    }).observe(openBtn, { attributes: true, attributeFilter: ['disabled'] });
+
+    fixRetweet();
+  };
+
+  fixRetweet();
+  initStep3();
+  document.addEventListener('DOMContentLoaded', () => { fixRetweet(); initStep3(); });
+  new MutationObserver(() => { fixRetweet(); initStep3(); }).observe(document.documentElement, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['href']
+  });
+})();
+</script>
 </body></html>
